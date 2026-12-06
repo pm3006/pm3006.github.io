@@ -43,6 +43,8 @@
   .head-wrap{max-width:720px; margin:0 auto}
   .brand{display:flex; align-items:center; gap:10px; margin-bottom:2px}
   .brand .logo{width:28px; height:28px; flex:0 0 auto}
+  .sndbtn{margin-left:auto; appearance:none; cursor:pointer; background:var(--surface-2); border:1px solid var(--line); color:var(--ink); width:38px; height:38px; border-radius:var(--r-sm); font-size:16px; line-height:1}
+  .sndbtn:active{transform:translateY(1px)}
   .eyebrow{font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.2em; color:var(--muted); margin:0}
   h1{font-family:var(--display); font-weight:700; text-transform:uppercase; line-height:.9; letter-spacing:.01em; font-size:40px; margin:0 0 14px}
   h1 .k{color:var(--accent)}
@@ -99,7 +101,9 @@
   .scene.period-tarde{background:linear-gradient(180deg,#1f5fb0 0%,#4f8fd0 55%,#cfe6f5 100%)}
   .scene:not(.period-noche)::before{opacity:0}
   .scene.period-manana::after,.scene.period-tarde::after{background:radial-gradient(circle at 40% 40%,#fff,#ffd36b 55%,#ff9e2c); box-shadow:0 0 34px rgba(255,180,70,.6)}
-  .empty p,.celebrate p,.celebrate h2{text-shadow:0 2px 4px rgba(0,0,0,.55)}
+  .confetti{position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:6}
+  .confetti i{position:absolute; top:-14px; border-radius:1px; opacity:.95; animation-name:conffall; animation-timing-function:linear; animation-fill-mode:forwards}
+  @keyframes conffall{to{transform:translateY(300px) rotate(600deg); opacity:0}}
 
   .tower{position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; padding-bottom:0}
 
@@ -153,7 +157,7 @@
   .street{width:112%; height:26px; margin-top:0; background:linear-gradient(180deg,#171c30,#0a0e1e); border-top:2px solid #2a3358; box-shadow:0 -2px 10px rgba(0,0,0,.5)}
 
   /* ---------- Vacío / Finale ---------- */
-  .empty{position:relative; z-index:2; text-align:center; padding:28px 16px 36px}
+  .empty{position:relative; z-index:3; text-align:center; margin:16px 8px 28px; padding:22px 18px; background:rgba(8,10,24,.72); border:1px solid rgba(255,255,255,.1); border-radius:var(--r)}
   .empty p{color:var(--muted); margin:0}
 
   .finale{position:relative; z-index:2; height:250px; margin:0 -12px; overflow:hidden}
@@ -173,10 +177,10 @@
   @keyframes roar{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
   @keyframes fire{to{opacity:1}}
 
-  .celebrate{position:relative; z-index:2; text-align:center; padding:6px 14px 26px}
+  .celebrate{position:relative; z-index:3; text-align:center; margin:12px 8px 22px; padding:16px 16px 20px; background:rgba(8,10,24,.8); border:1px solid rgba(255,255,255,.12); border-radius:var(--r)}
   .celebrate h2{font-family:var(--display); text-transform:uppercase; line-height:.9; font-size:34px; margin:10px 0 6px}
   .celebrate h2 .k{color:var(--godzilla)}
-  .celebrate p{color:var(--muted); margin:0}
+  .celebrate p{color:#dfe5f5; margin:0}
 
   .mini h3{margin:24px 0 8px}
   .row{display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); padding:10px 2px}
@@ -242,6 +246,7 @@
           <circle cx="256" cy="128" r="26" fill="#8a5a3c"></circle>
         </svg>
         <p class="eyebrow" id="eyebrow">Asalto a la torre</p>
+        <button class="sndbtn" id="sound-toggle" type="button" aria-label="Activar o silenciar sonido">🔊</button>
       </div>
       <h1>RASCACIELOS <span class="k">DE HOY</span></h1>
       <nav class="tabs" role="tablist" aria-label="Secciones">
@@ -332,6 +337,13 @@
       state.tomorrow=[]; state.dayKey=todayKey();
     }
     if(state.dayKey!==todayKey()){ archive(); save(); }
+    let soundOn=(function(){try{const v=localStorage.getItem("snd"); return v===null?true:v==="1";}catch(e){return true;}})();
+    let audioCtx=null;
+    function ensureAudio(){ try{ if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state==="suspended") audioCtx.resume(); }catch(e){ audioCtx=null; } return audioCtx; }
+    function tone(freq,t0,dur,type,vol){ const ctx=audioCtx; if(!ctx)return; try{ const o=ctx.createOscillator(),g=ctx.createGain(); o.type=type||"sine"; o.frequency.value=freq; o.connect(g); g.connect(ctx.destination); const now=ctx.currentTime+t0; g.gain.setValueAtTime(0.0001,now); g.gain.exponentialRampToValueAtTime(vol||0.2,now+0.02); g.gain.exponentialRampToValueAtTime(0.0001,now+dur); o.start(now); o.stop(now+dur+0.03); }catch(e){} }
+    function playComplete(){ if(!soundOn)return; if(!ensureAudio())return; tone(660,0,0.12,"triangle",0.16); tone(990,0.09,0.14,"triangle",0.14); }
+    function playWin(){ if(!soundOn)return; if(!ensureAudio())return; [523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*0.12,0.32,"triangle",0.2)); tone(70,0.12,0.6,"sawtooth",0.22); tone(52,0.34,0.7,"sawtooth",0.2); }
+    function setSound(on){ soundOn=on; try{localStorage.setItem("snd",on?"1":"0");}catch(e){} const b=$("#sound-toggle"); if(b)b.textContent=on?"🔊":"🔇"; }
 
     const toastEl=$("#toast"); let toastT;
     function toast(msg,actionLabel,onAction){
@@ -344,7 +356,7 @@
 
     let celebrated=false;
     function addTask(text){ text=(text||"").trim(); if(!text)return; state.tasks.push({id:uid(),text,done:false}); celebrated=false; save(); render(); toast("Piso agregado"); }
-    function completeTask(id){ const t=state.tasks.find(t=>t.id===id); if(!t)return; t.done=true; const i=state.tasks.indexOf(t); state.tasks.splice(i,1); state.tasks.push(t); save(); render(); toast("Piso despejado"); }
+    function completeTask(id){ const t=state.tasks.find(t=>t.id===id); if(!t)return; t.done=true; const i=state.tasks.indexOf(t); state.tasks.splice(i,1); state.tasks.push(t); save(); playComplete(); render(); toast("Piso despejado"); }
     function undoTask(id){ const t=state.tasks.find(t=>t.id===id); if(!t)return; t.done=false; celebrated=false; save(); render(); }
     function dupTask(id){ const t=state.tasks.find(t=>t.id===id); if(!t)return; const i=state.tasks.indexOf(t); state.tasks.splice(i+1,0,{id:uid(),text:t.text,done:false}); celebrated=false; save(); render(); toast("Duplicada"); }
     function carryTask(id){ const i=state.tasks.findIndex(t=>t.id===id); if(i<0)return; const[t]=state.tasks.splice(i,1); state.tomorrow.push({id:uid(),text:t.text}); save(); render(); toast("Movida a mañana"); }
@@ -372,18 +384,20 @@
         body.innerHTML='<div class="empty"><p>No hay torre todavía. Escribe arriba el primer piso 🏗️</p></div>';
       }else if(pend.length===0){
         body.className="scene period-"+period;
-        const animate=!reduce;
+        let conf="";
+        if(!reduce){ const cols=["#ffcf4d","#3fae5a","#4f8cff","#e5484d","#ff9e2c","#eef2ff"]; for(let i=0;i<30;i++){ const w=5+Math.floor(Math.random()*5); conf+='<i style="left:'+(Math.random()*100).toFixed(1)+'%; width:'+w+'px; height:'+(w+5)+'px; background:'+cols[i%cols.length]+'; animation-duration:'+(1.6+Math.random()*1.8).toFixed(2)+'s; animation-delay:'+(Math.random()*0.8).toFixed(2)+'s"></i>'; } conf='<div class="confetti" aria-hidden="true">'+conf+'</div>'; }
         body.innerHTML='<div class="finale">'+
             '<div class="silhouette"></div>'+
             '<div class="kong" aria-hidden="true">🦍</div>'+
             '<div class="clash" aria-hidden="true">💥</div>'+
             '<div class="godzilla" aria-hidden="true">🦖</div>'+
             '<div class="fire" aria-hidden="true">🔥</div>'+
+            conf+
             '<div class="ground"></div>'+
           '</div>'+
           '<div class="celebrate"><h2>¡GODZILLA <span class="k">GANA</span>!</h2>'+
           '<p>Derribaste los '+total+' pisos del día y King Kong cayó de la torre. Descansa o levanta otro piso.</p></div>';
-        if(!celebrated){ celebrated=true; toast("🦖 ¡Día conquistado!"); }
+        if(!celebrated){ celebrated=true; toast("🦖 ¡Día conquistado!"); playWin(); }
       }else{
         celebrated=false; body.className="scene period-"+period;
         const n=pend.length;
@@ -467,6 +481,8 @@
     function selectTab(name){Object.entries(tabs).forEach(([k,o])=>{const on=k===name; o.tab.setAttribute("aria-selected",on?"true":"false"); o.panel.hidden=!on;});}
     tabs.hoy.tab.addEventListener("click",()=>selectTab("hoy"));
     tabs.hist.tab.addEventListener("click",()=>selectTab("hist"));
+    $("#sound-toggle").textContent=soundOn?"🔊":"🔇";
+    $("#sound-toggle").addEventListener("click",()=>{ ensureAudio(); setSound(!soundOn); if(soundOn)tone(880,0,0.1,"triangle",0.15); });
 
     const TH=92, hoyBody=$("#hoy-body"); let sw=null,rd=null;
     hoyBody.addEventListener("pointerdown",(e)=>{
