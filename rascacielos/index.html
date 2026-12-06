@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
+<meta name="theme-color" content="#070b1f">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rascacielos">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='512'%20height='512'%3E%3Crect%20width='512'%20height='512'%20rx='96'%20fill='%23070b1f'/%3E%3Ccircle%20cx='392'%20cy='120'%20r='40'%20fill='%23ffe9a6'/%3E%3Crect%20x='188'%20y='150'%20width='136'%20height='300'%20fill='%232c3240'/%3E%3Cg%20fill='%23ffcf4d'%3E%3Crect%20x='208'%20y='182'%20width='20'%20height='26'/%3E%3Crect%20x='246'%20y='182'%20width='20'%20height='26'/%3E%3Crect%20x='284'%20y='182'%20width='20'%20height='26'/%3E%3Crect%20x='208'%20y='230'%20width='20'%20height='26'/%3E%3Crect%20x='246'%20y='230'%20width='20'%20height='26'/%3E%3Crect%20x='284'%20y='230'%20width='20'%20height='26'/%3E%3Crect%20x='208'%20y='278'%20width='20'%20height='26'/%3E%3Crect%20x='284'%20y='278'%20width='20'%20height='26'/%3E%3C/g%3E%3Ccircle%20cx='256'%20cy='126'%20r='30'%20fill='%236b4a3a'/%3E%3C/svg%3E">
+<title>Rascacielos — Tareas diarias</title>
+<style>
+  :root{
+    /* Noche + rascacielos */
+    --sky1:#070b1f; --sky2:#141a3a; --glow:#3a2256;
+    --bg:#070b1f; --surface:#141a30; --surface-2:#1d2440; --line:#2a3358;
+    --concrete:#262c3c; --concrete2:#343c52;
+    --ink:#eef2ff; --muted:#9aa3c4; --accent:#ffcf4d; --accent-ink:#2a1f00;
+    --window:#ffcf4d; --godzilla:#3fae5a; --kong:#8a5a3c; --blue:#4f8cff; --red:#e5484d;
+    --display:"Avenir Next Condensed","Arial Narrow Bold","Roboto Condensed",Impact,system-ui,sans-serif;
+    --body:-apple-system,system-ui,"Segoe UI","Helvetica Neue",Roboto,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,"Roboto Mono",Consolas,monospace;
+    --r:10px; --r-sm:7px;
+    --sh:0 1px 2px rgba(0,0,0,.4), 0 10px 26px -12px rgba(0,0,0,.6);
+    --sh-lift:0 2px 8px rgba(0,0,0,.5), 0 22px 44px -14px rgba(0,0,0,.8);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{overscroll-behavior:none}
+  body{background:var(--bg); color:var(--ink); font-family:var(--body); font-size:16px; line-height:1.45;
+    -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased; min-height:100vh; overflow-x:hidden}
+  .num{font-variant-numeric:tabular-nums}
+  button,input{font:inherit}
+  button,.grip{-webkit-tap-highlight-color:transparent; touch-action:manipulation}
+  .skip{position:absolute; left:-999px; top:8px; z-index:50; background:var(--accent); color:var(--accent-ink); padding:8px 14px; border-radius:var(--r-sm); font-weight:700}
+  .skip:focus{left:12px}
+
+  header{position:sticky; top:0; z-index:20; padding:calc(env(safe-area-inset-top) + 16px) 16px 0;
+    background:linear-gradient(180deg,var(--surface) 0%,var(--surface) 72%,rgba(20,26,48,.9) 100%);
+    border-bottom:1px solid var(--line)}
+  .head-wrap{max-width:720px; margin:0 auto}
+  .brand{display:flex; align-items:center; gap:10px; margin-bottom:2px}
+  .brand .logo{width:28px; height:28px; flex:0 0 auto}
+  .eyebrow{font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.2em; color:var(--muted); margin:0}
+  h1{font-family:var(--display); font-weight:700; text-transform:uppercase; line-height:.9; letter-spacing:.01em; font-size:40px; margin:0 0 14px}
+  h1 .k{color:var(--accent)}
+  nav.tabs{display:flex; gap:4px; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto; appearance:none; background:transparent; border:0; border-bottom:3px solid transparent;
+    color:var(--muted); font-family:var(--mono); text-transform:uppercase; letter-spacing:.12em; font-size:12px; padding:12px 12px 11px; cursor:pointer; white-space:nowrap}
+  .tab[aria-selected="true"]{color:var(--ink); border-bottom-color:var(--accent)}
+  .tab:hover{color:var(--ink)}
+
+  main{max-width:720px; margin:0 auto; padding:18px 16px calc(env(safe-area-inset-bottom) + 44px)}
+  .panel[hidden]{display:none}
+  .label{font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.16em; color:var(--muted); margin:0 0 10px}
+
+  .counter{display:flex; align-items:center; gap:14px; background:var(--surface); border:1px solid var(--line);
+    border-radius:var(--r); padding:16px 18px; margin-bottom:16px; box-shadow:var(--sh)}
+  .counter .big{font-family:var(--display); font-weight:700; line-height:.9; font-size:56px; color:var(--accent)}
+  .counter .of{font-family:var(--display); font-size:30px; color:var(--muted); line-height:.9}
+  .counter .cap{flex:1}
+  .counter .cap .label{margin:0 0 3px}
+  .counter .cap small{color:var(--muted); font-size:12.5px}
+  .bar{height:8px; background:var(--surface-2); border:1px solid var(--line); border-radius:99px; overflow:hidden; margin-top:9px}
+  .bar > i{display:block; height:100%; width:100%; background:linear-gradient(90deg,var(--accent),var(--godzilla)); border-radius:99px;
+    transform:scaleX(0); transform-origin:left center; transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+
+  .add{display:flex; gap:8px; margin-bottom:20px}
+  .add input{flex:1; min-width:0; background:var(--surface); color:var(--ink); border:1px solid var(--line);
+    border-radius:var(--r-sm); padding:13px 14px; font-size:16px; box-shadow:var(--sh)}
+  .add input::placeholder{color:var(--muted)}
+  .btn{appearance:none; cursor:pointer; font-family:var(--mono); text-transform:uppercase; letter-spacing:.08em; font-size:12px; font-weight:600;
+    border:1px solid var(--line); border-radius:var(--r-sm); background:var(--surface); color:var(--ink); padding:13px 16px; min-height:44px;
+    transition:transform .08s ease, box-shadow .12s ease, background-color .12s ease}
+  .btn.primary{background:var(--accent); color:var(--accent-ink); border-color:#e6b73e; font-weight:800; box-shadow:var(--sh)}
+  .btn.primary:hover{background:#ffd862}
+  .btn.ghost{background:transparent}
+  .btn:hover{box-shadow:var(--sh)}
+  .btn:active{transform:translateY(1px)}
+
+  /* ---------- Escena nocturna ---------- */
+  .scene{position:relative; overflow:hidden; border:1px solid var(--line); border-radius:var(--r);
+    background:linear-gradient(180deg,var(--sky1) 0%,var(--sky2) 68%,var(--glow) 100%);
+    padding:14px 12px 0; margin-bottom:16px; min-height:160px; box-shadow:inset 0 0 60px rgba(0,0,0,.4)}
+  .scene::before{content:""; position:absolute; inset:0; pointer-events:none; opacity:.8;
+    background-image:
+      radial-gradient(1.5px 1.5px at 24px 30px, rgba(255,255,255,.8), transparent),
+      radial-gradient(1px 1px at 130px 70px, rgba(255,255,255,.6), transparent),
+      radial-gradient(1.5px 1.5px at 220px 40px, rgba(255,255,255,.7), transparent),
+      radial-gradient(1px 1px at 300px 100px, rgba(255,255,255,.5), transparent),
+      radial-gradient(1px 1px at 80px 120px, rgba(255,255,255,.5), transparent);
+    background-repeat:repeat; background-size:340px 200px}
+  .scene::after{content:""; position:absolute; top:16px; right:20px; width:40px; height:40px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#fff,#ffe9a6 60%,#f4cf6b); box-shadow:0 0 30px rgba(255,220,130,.45); pointer-events:none}
+
+  .tower{position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; padding-bottom:0}
+
+  .roof{width:58%; max-width:300px; position:relative; display:flex; flex-direction:column; align-items:center}
+  .roof .kong{font-size:38px; line-height:1; filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)); transform-origin:bottom center; animation:sway 3.6s ease-in-out infinite}
+  .roof .antenna{width:3px; height:20px; background:linear-gradient(180deg,#e5484d,#6a2a2c); margin-top:-4px}
+  .roof .antenna::after{content:""; position:absolute; left:50%; transform:translateX(-50%); margin-top:-2px; width:7px; height:7px; border-radius:50%; background:#e5484d; box-shadow:0 0 8px #e5484d}
+  .roof .slab{width:100%; height:14px; background:linear-gradient(180deg,#434d66,#2c3240); border:1px solid #1b2033; border-bottom:0; border-radius:6px 6px 0 0}
+  @keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+  .roof.danger .kong{animation:tremble .34s ease-in-out infinite}
+  @keyframes tremble{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-2px) rotate(-7deg)}75%{transform:translateX(2px) rotate(7deg)}}
+  .planes{position:absolute; left:0; right:0; top:-12px; height:34px; pointer-events:none; z-index:4; overflow:visible}
+  .plane{position:absolute; top:0; left:0; font-size:22px; line-height:1; filter:drop-shadow(0 2px 3px rgba(0,0,0,.5)); transform:translateX(-60px) scaleX(-1); animation:fly 3s linear infinite}
+  .plane.p2{top:18px; font-size:17px; animation-duration:4.2s; animation-delay:1.3s}
+  @keyframes fly{from{transform:translateX(-60px) scaleX(-1)}to{transform:translateX(720px) scaleX(-1)}}
+
+  .floor{position:relative; overflow:hidden; display:flex; align-items:center; gap:8px; width:100%;
+    color:var(--ink); border:1px solid #1b2033; border-top:0; padding:8px 8px 8px 4px;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 13px, rgba(255,207,77,.12) 13px 20px, transparent 20px 30px),
+      linear-gradient(180deg,var(--concrete2),var(--concrete));
+    touch-action:pan-y; will-change:transform}
+  .floor:first-of-type{border-top:1px solid #1b2033}
+  .floor .txt, .floor .n{text-shadow:0 1px 2px rgba(0,0,0,.7)}
+  .floor.top{box-shadow:inset 0 0 0 2px rgba(255,207,77,.55)}
+  .floor.lift{box-shadow:var(--sh-lift); border-color:var(--accent); z-index:6}
+  .floor.arm-done{box-shadow:inset 0 0 0 3px var(--godzilla)}
+  .floor.arm-tom{box-shadow:inset 0 0 0 3px var(--blue)}
+  .grip{flex:0 0 auto; width:34px; height:40px; display:grid; place-items:center; color:var(--muted); cursor:grab; touch-action:none; user-select:none; border-radius:var(--r-sm)}
+  .grip:active{cursor:grabbing}
+  .grip svg{width:16px; height:16px; display:block}
+  .floor .n{flex:0 0 auto; font-family:var(--display); font-weight:700; color:var(--accent); min-width:1.5em; text-align:center}
+  .floor .txt{flex:1; min-width:0; word-break:break-word; font-weight:500}
+  .floor-actions{flex:0 0 auto; display:flex; gap:5px}
+  .iconbtn{appearance:none; cursor:pointer; width:38px; height:38px; display:grid; place-items:center; border-radius:var(--r-sm);
+    border:1px solid var(--line); background:rgba(20,26,48,.7); color:var(--muted); font-size:16px; line-height:1;
+    transition:color .12s, border-color .12s, background-color .12s}
+  .iconbtn:hover{color:var(--ink)}
+  .iconbtn.ok:hover{color:#fff; background:var(--godzilla); border-color:var(--godzilla)}
+  .iconbtn.next:hover{color:#fff; background:var(--blue); border-color:var(--blue)}
+  .iconbtn.del:hover{color:#fff; background:var(--red); border-color:var(--red)}
+
+  .chip{position:absolute; top:50%; transform:translateY(-50%); font-family:var(--mono); text-transform:uppercase; letter-spacing:.06em; font-size:12px; font-weight:700;
+    display:flex; align-items:center; gap:6px; opacity:0; transition:opacity .12s ease; pointer-events:none; padding:7px 11px; border-radius:var(--r-sm); color:#fff}
+  .chip b{font-size:17px; letter-spacing:0}
+  .chip.l{left:10px; background:var(--godzilla)}
+  .chip.r{right:10px; background:var(--blue)}
+  .floor.arm-done .chip.l{opacity:1}
+  .floor.arm-tom .chip.r{opacity:1}
+
+  .street{width:112%; height:26px; margin-top:0; background:linear-gradient(180deg,#171c30,#0a0e1e); border-top:2px solid #2a3358; box-shadow:0 -2px 10px rgba(0,0,0,.5)}
+
+  /* ---------- Vacío / Finale ---------- */
+  .empty{position:relative; z-index:2; text-align:center; padding:28px 16px 36px}
+  .empty p{color:var(--muted); margin:0}
+
+  .finale{position:relative; z-index:2; height:250px; margin:0 -12px; overflow:hidden}
+  .finale .ground{position:absolute; left:0; right:0; bottom:0; height:26px; background:linear-gradient(180deg,#171c30,#0a0e1e); border-top:2px solid #2a3358}
+  .finale .silhouette{position:absolute; left:50%; bottom:26px; transform:translateX(-50%); width:120px; height:150px;
+    background:linear-gradient(180deg,#20263a,#161b2b); border:1px solid #0e1220;
+    background-image:repeating-linear-gradient(90deg,transparent 0 12px,rgba(255,207,77,.18) 12px 18px,transparent 18px 28px),linear-gradient(180deg,#20263a,#161b2b)}
+  .finale .godzilla{position:absolute; right:26px; bottom:22px; font-size:62px; line-height:1; filter:drop-shadow(0 4px 6px rgba(0,0,0,.6));
+    transform:translate(40px,150px) scale(.85); opacity:0; animation:gRise 1.1s cubic-bezier(.2,.8,.2,1) .2s forwards, roar .5s ease 1.5s 3}
+  .finale .kong{position:absolute; left:50%; bottom:168px; transform:translateX(-50%); font-size:40px; line-height:1;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,.6)); animation:kFall 1.5s cubic-bezier(.6,.05,.9,.3) 1.4s forwards}
+  .finale .clash{position:absolute; left:52%; bottom:150px; transform:translateX(-50%) scale(.4); font-size:46px; opacity:0; animation:clash 1.6s ease 1.15s forwards}
+  .finale .fire{position:absolute; right:84px; bottom:52px; font-size:30px; opacity:0; animation:fire .6s ease 1.2s forwards}
+  @keyframes gRise{0%{transform:translate(40px,150px) scale(.85); opacity:0}60%{opacity:1}100%{transform:translate(0,0) scale(1); opacity:1}}
+  @keyframes kFall{0%,30%{transform:translateX(-50%) translateY(0) rotate(0); opacity:1}100%{transform:translateX(-50%) translateY(230px) rotate(140deg); opacity:0}}
+  @keyframes clash{0%{opacity:0; transform:translateX(-50%) scale(.4)}45%{opacity:1; transform:translateX(-50%) scale(1.3)}75%{opacity:1}100%{opacity:0; transform:translateX(-50%) scale(1)}}
+  @keyframes roar{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+  @keyframes fire{to{opacity:1}}
+
+  .celebrate{position:relative; z-index:2; text-align:center; padding:6px 14px 26px}
+  .celebrate h2{font-family:var(--display); text-transform:uppercase; line-height:.9; font-size:34px; margin:10px 0 6px}
+  .celebrate h2 .k{color:var(--godzilla)}
+  .celebrate p{color:var(--muted); margin:0}
+
+  .mini h3{margin:24px 0 8px}
+  .row{display:flex; align-items:center; gap:10px; border-bottom:1px solid var(--line); padding:10px 2px}
+  .row:last-child{border-bottom:0}
+  .row .txt{flex:1; min-width:0; word-break:break-word}
+  .row.done .txt{color:var(--muted); text-decoration:line-through}
+  .tick{color:var(--godzilla); font-weight:800}
+  .arrow{color:var(--blue); font-weight:800}
+
+  .day{background:var(--surface); border:1px solid var(--line); border-radius:var(--r); padding:14px 16px; margin-bottom:12px; box-shadow:var(--sh)}
+  .day .date{font-family:var(--mono); font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--muted); margin:0 0 10px; display:flex; justify-content:space-between; gap:10px}
+  .day .date .score{color:var(--accent); font-weight:700}
+  .day ul{list-style:none; margin:0; padding:0}
+  .day li{padding:6px 0; border-bottom:1px solid var(--line); display:flex; gap:9px; align-items:baseline}
+  .day li:last-child{border-bottom:0}
+  .day li.done .t{color:var(--muted); text-decoration:line-through}
+  .day li .m{flex:0 0 auto; font-size:13px; font-weight:700}
+  .day li.done .m{color:var(--godzilla)}
+  .day li.pend .m{color:var(--accent)}
+
+  .tools{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+
+  #toast{position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom) + 20px); transform:translateX(-50%) translateY(16px);
+    background:#0a0e1e; color:#eef2ff; border:1px solid var(--line); border-radius:var(--r); padding:11px 14px; font-size:14px; z-index:200;
+    box-shadow:var(--sh-lift); opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; max-width:calc(100% - 32px); display:flex; align-items:center; gap:12px}
+  #toast.show{opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto}
+  #toast button{appearance:none; cursor:pointer; background:var(--accent); color:var(--accent-ink); border:0; border-radius:var(--r-sm);
+    font-weight:800; font-size:12px; padding:7px 11px; min-height:34px; text-transform:uppercase; letter-spacing:.06em}
+  #fatal{display:none; margin:20px 16px; padding:16px; border:1px solid var(--red); border-radius:var(--r); background:var(--surface); color:var(--ink); font-family:var(--mono); font-size:13px; white-space:pre-wrap; word-break:break-word}
+
+  :focus-visible{outline:3px solid var(--accent); outline-offset:2px; border-radius:4px}
+
+  @media (max-width:400px){
+    h1{font-size:34px}
+    .counter .big{font-size:46px}
+    .counter{padding:14px}
+    .celebrate h2{font-size:28px}
+    .iconbtn{width:36px; height:36px}
+    .finale{height:230px}
+  }
+  @media (max-width:340px){
+    body{font-size:15px}
+    h1{font-size:30px}
+    .add{flex-wrap:wrap}
+    .add .btn{flex:1}
+    .floor-actions{gap:4px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important}
+  }
+</style>
+</head>
+<body>
+  <a href="#panel-hoy" class="skip">Ir al contenido</a>
+  <header>
+    <div class="head-wrap">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 512 512" aria-hidden="true">
+          <rect width="512" height="512" rx="96" fill="#141a30"></rect>
+          <circle cx="392" cy="120" r="34" fill="#ffe9a6"></circle>
+          <rect x="196" y="150" width="120" height="300" fill="#2c3240"></rect>
+          <g fill="#ffcf4d"><rect x="214" y="186" width="18" height="24"></rect><rect x="248" y="186" width="18" height="24"></rect><rect x="282" y="186" width="18" height="24"></rect><rect x="214" y="232" width="18" height="24"></rect><rect x="282" y="232" width="18" height="24"></rect><rect x="214" y="278" width="18" height="24"></rect><rect x="248" y="278" width="18" height="24"></rect></g>
+          <circle cx="256" cy="128" r="26" fill="#8a5a3c"></circle>
+        </svg>
+        <p class="eyebrow">Asalto a la torre</p>
+      </div>
+      <h1>RASCACIELOS <span class="k">DE HOY</span></h1>
+      <nav class="tabs" role="tablist" aria-label="Secciones">
+        <button class="tab" id="tab-hoy" role="tab" aria-controls="panel-hoy" aria-selected="true">Hoy</button>
+        <button class="tab" id="tab-hist" role="tab" aria-controls="panel-hist" aria-selected="false">Historial</button>
+      </nav>
+    </div>
+  </header>
+
+  <div id="fatal"></div>
+
+  <main>
+    <section class="panel" id="panel-hoy" role="tabpanel" aria-labelledby="tab-hoy">
+      <div class="counter">
+        <div><span class="big num" id="c-pending">0</span><span class="of num">&nbsp;/&nbsp;<span id="c-total">0</span></span></div>
+        <div class="cap">
+          <p class="label">Pisos pendientes</p>
+          <small id="c-note">Levanta tu torre: agrega un piso.</small>
+          <div class="bar"><i id="c-bar"></i></div>
+        </div>
+      </div>
+
+      <div class="add">
+        <input id="new-task" type="text" inputmode="text" enterkeyhint="done" autocomplete="off"
+               placeholder="Nuevo piso (tarea)…" aria-label="Nueva tarea" maxlength="120">
+        <button class="btn primary" id="add-btn">Agregar</button>
+      </div>
+
+      <div id="hoy-body"></div>
+      <div id="done-list" class="mini"></div>
+      <div id="tomorrow-list" class="mini"></div>
+
+      <div class="tools">
+        <button class="btn ghost" id="close-day" type="button">Cerrar día</button>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-hist" role="tabpanel" aria-labelledby="tab-hist" hidden>
+      <p class="label">Registro por día</p>
+      <div id="hist-body"></div>
+      <div class="tools">
+        <button class="btn" id="export-btn" type="button">Exportar respaldo</button>
+        <button class="btn" id="import-btn" type="button">Importar respaldo</button>
+        <input id="import-file" type="file" accept="application/json" hidden aria-hidden="true">
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(async function(){
+  "use strict";
+  try{
+    const KEY="tareas-diarias-v1";
+    const store={ get(){ try{return JSON.parse(localStorage.getItem(KEY));}catch(e){return null;} },
+                  set(v){ try{localStorage.setItem(KEY,JSON.stringify(v)); return true;}catch(e){return false;} } };
+    const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    const $=(s,r=document)=>r.querySelector(s);
+    const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+    const esc=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const todayKey=()=>{const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+    const fmtDate=(k)=>{try{const[y,m,d]=k.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});}catch(e){return k;}};
+
+    let state=store.get()||{dayKey:todayKey(),tasks:[],tomorrow:[],history:[]};
+    if(!Array.isArray(state.tasks))state.tasks=[];
+    if(!Array.isArray(state.tomorrow))state.tomorrow=[];
+    if(!Array.isArray(state.history))state.history=[];
+    if(!state.dayKey)state.dayKey=todayKey();
+    const save=()=>store.set(state);
+
+    function archive(){
+      const done=state.tasks.filter(t=>t.done), pend=state.tasks.filter(t=>!t.done);
+      if(done.length||pend.length){
+        state.history.unshift({date:state.dayKey,completed:done.map(t=>t.text),pending:pend.map(t=>t.text)});
+        if(state.history.length>400)state.history.length=400;
+      }
+      state.tasks=state.tomorrow.map(t=>({id:uid(),text:t.text,done:false}));
+      state.tomorrow=[]; state.dayKey=todayKey();
+    }
+    if(state.dayKey!==todayKey()){ archive(); save(); }
+
+    const toastEl=$("#toast"); let toastT;
+    function toast(msg,actionLabel,onAction){
+      toastEl.innerHTML="";
+      const span=document.createElement("span"); span.textContent=msg; toastEl.appendChild(span);
+      if(actionLabel&&onAction){const b=document.createElement("button"); b.type="button"; b.textContent=actionLabel; b.addEventListener("click",()=>{hide(); onAction();}); toastEl.appendChild(b);}
+      toastEl.classList.add("show"); clearTimeout(toastT); toastT=setTimeout(hide,actionLabel?5000:1900);
+      function hide(){toastEl.classList.remove("show");}
+    }
+
+    let celebrated=false;
+    function addTask(text){ text=(text||"").trim(); if(!text)return; state.tasks.push({id:uid(),text,done:false}); celebrated=false; save(); render(); toast("Piso agregado"); }
+    function completeTask(id){ const t=state.tasks.find(t=>t.id===id); if(!t)return; t.done=true; const i=state.tasks.indexOf(t); state.tasks.splice(i,1); state.tasks.push(t); save(); render(); toast("Piso despejado"); }
+    function undoTask(id){ const t=state.tasks.find(t=>t.id===id); if(!t)return; t.done=false; celebrated=false; save(); render(); }
+    function dupTask(id){ const t=state.tasks.find(t=>t.id===id); if(!t)return; const i=state.tasks.indexOf(t); state.tasks.splice(i+1,0,{id:uid(),text:t.text,done:false}); celebrated=false; save(); render(); toast("Duplicada"); }
+    function carryTask(id){ const i=state.tasks.findIndex(t=>t.id===id); if(i<0)return; const[t]=state.tasks.splice(i,1); state.tomorrow.push({id:uid(),text:t.text}); save(); render(); toast("Movida a mañana"); }
+    function uncarry(id){ const i=state.tomorrow.findIndex(t=>t.id===id); if(i<0)return; const[t]=state.tomorrow.splice(i,1); state.tasks.push({id:uid(),text:t.text,done:false}); celebrated=false; save(); render(); toast("De vuelta a hoy"); }
+    function delTask(id){ const i=state.tasks.findIndex(t=>t.id===id); if(i<0)return; const[t]=state.tasks.splice(i,1); save(); render();
+      toast("Piso demolido","Deshacer",()=>{ state.tasks.splice(Math.min(i,state.tasks.length),0,t); save(); render(); }); }
+    function reorderPending(id,target){
+      const pend=state.tasks.filter(t=>!t.done); const from=pend.findIndex(t=>t.id===id); if(from<0)return;
+      const[moved]=pend.splice(from,1); target=Math.max(0,Math.min(pend.length,target)); pend.splice(target,0,moved);
+      state.tasks=pend.concat(state.tasks.filter(t=>t.done)); save(); render();
+    }
+
+    function render(){
+      const pend=state.tasks.filter(t=>!t.done), done=state.tasks.filter(t=>t.done), total=state.tasks.length;
+      $("#c-pending").textContent=pend.length;
+      $("#c-total").textContent=total;
+      $("#c-bar").style.transform="scaleX("+(total?(done.length/total):0)+")";
+      $("#c-note").textContent= total===0?"Levanta tu torre: agrega un piso."
+        : pend.length===0?"¡Torre conquistada! 🦖"
+        : (pend.length===1?"1 piso y King Kong cae.":pend.length+" pisos sostienen a King Kong.");
+
+      const body=$("#hoy-body");
+      if(total===0){
+        body.className="scene";
+        body.innerHTML='<div class="empty"><p>No hay torre todavía. Escribe arriba el primer piso 🏗️</p></div>';
+      }else if(pend.length===0){
+        body.className="scene";
+        const animate=!reduce;
+        body.innerHTML='<div class="finale">'+
+            '<div class="silhouette"></div>'+
+            '<div class="kong" aria-hidden="true">🦍</div>'+
+            '<div class="clash" aria-hidden="true">💥</div>'+
+            '<div class="godzilla" aria-hidden="true">🦖</div>'+
+            '<div class="fire" aria-hidden="true">🔥</div>'+
+            '<div class="ground"></div>'+
+          '</div>'+
+          '<div class="celebrate"><h2>¡GODZILLA <span class="k">GANA</span>!</h2>'+
+          '<p>Derribaste los '+total+' pisos del día y King Kong cayó de la torre. Descansa o levanta otro piso.</p></div>';
+        if(!celebrated){ celebrated=true; toast("🦖 ¡Día conquistado!"); }
+      }else{
+        celebrated=false; body.className="scene";
+        const n=pend.length;
+        const danger=n<=2;
+        let html='<p class="label" style="position:relative;z-index:2;color:#c7cdf0">La torre · desliza ← completar · → mañana · asa ⠿ reordena</p><div class="tower" id="tower">';
+        html+='<div class="roof'+(danger?' danger':'')+'" aria-hidden="true">'+(danger?'<div class="planes"><span class="plane">✈️</span><span class="plane p2">✈️</span></div>':'')+'<div class="kong">🦍</div><div class="antenna"></div><div class="slab"></div></div>';
+        pend.forEach((t,i)=>{
+          const frac=n>1?(1-i/(n-1)):1;              // 1 = cima (máxima prioridad, bajo King Kong)
+          const mh=(46+30*frac).toFixed(0);
+          const fs=(15+4*frac).toFixed(1);
+          html+='<div class="floor'+(i===0?' top':'')+'" data-id="'+t.id+'" style="min-height:'+mh+'px; font-size:'+fs+'px">'+
+              '<span class="chip l"><b>✓</b>Completar</span>'+
+              '<span class="chip r"><b>→</b>Mañana</span>'+
+              '<span class="grip" data-grip title="Reordenar prioridad" aria-hidden="true"><svg viewBox="0 0 16 16"><g fill="currentColor"><circle cx="5" cy="3" r="1.4"/><circle cx="11" cy="3" r="1.4"/><circle cx="5" cy="8" r="1.4"/><circle cx="11" cy="8" r="1.4"/><circle cx="5" cy="13" r="1.4"/><circle cx="11" cy="13" r="1.4"/></g></svg></span>'+
+              '<span class="n num">'+(i+1)+'</span>'+
+              '<span class="txt">'+esc(t.text)+'</span>'+
+              '<span class="floor-actions">'+
+                '<button class="iconbtn ok"   data-act="done" title="Completar" aria-label="Completar tarea">✓</button>'+
+                '<button class="iconbtn"      data-act="dup"  title="Duplicar" aria-label="Duplicar tarea">⧉</button>'+
+                '<button class="iconbtn next" data-act="tom"  title="Pasar a mañana" aria-label="Pasar tarea a mañana">→</button>'+
+                '<button class="iconbtn del"  data-act="del"  title="Eliminar" aria-label="Eliminar tarea">×</button>'+
+              '</span></div>';
+        });
+        html+='<div class="street"></div></div>';
+        body.innerHTML=html;
+      }
+
+      $("#done-list").innerHTML= done.length?('<h3 class="label">Pisos despejados · '+done.length+'</h3>'+
+        done.map(t=>'<div class="row done" data-id="'+t.id+'"><span class="tick" aria-hidden="true">✓</span><span class="txt">'+esc(t.text)+'</span><button class="iconbtn" data-act="undo" title="Reabrir" aria-label="Reabrir tarea">↩</button></div>').join("")):"";
+
+      $("#tomorrow-list").innerHTML= state.tomorrow.length?('<h3 class="label">Para mañana · '+state.tomorrow.length+'</h3>'+
+        state.tomorrow.map(t=>'<div class="row" data-tid="'+t.id+'"><span class="arrow" aria-hidden="true">→</span><span class="txt">'+esc(t.text)+'</span><button class="iconbtn" data-act="uncarry" title="Traer a hoy" aria-label="Traer tarea a hoy">↩</button></div>').join("")):"";
+
+      renderHistory();
+    }
+
+    function renderHistory(){
+      const el=$("#hist-body");
+      if(!state.history.length){ el.innerHTML='<div class="day"><p style="color:var(--muted);margin:0">Aún no hay días registrados. Se guardan al cambiar de día o al pulsar “Cerrar día”.</p></div>'; return; }
+      el.innerHTML=state.history.map(d=>{
+        const c=(d.completed||[]),p=(d.pending||[]),tot=c.length+p.length;
+        let items=c.map(x=>'<li class="done"><span class="m" aria-hidden="true">✓</span><span class="t">'+esc(x)+'</span></li>').join("")
+                +p.map(x=>'<li class="pend"><span class="m" aria-hidden="true">○</span><span class="t">'+esc(x)+'</span></li>').join("");
+        if(!items)items='<li><span class="t" style="color:var(--muted)">Sin tareas.</span></li>';
+        return '<div class="day"><p class="date"><span>'+esc(fmtDate(d.date))+'</span><span class="score num">'+c.length+'/'+tot+'</span></p><ul>'+items+'</ul></div>';
+      }).join("");
+    }
+
+    $("#hoy-body").addEventListener("click",(e)=>{
+      const btn=e.target.closest("[data-act]"); if(!btn)return;
+      const id=btn.closest("[data-id]")?.dataset.id; if(!id)return;
+      const a=btn.dataset.act;
+      if(a==="done")completeTask(id); else if(a==="dup")dupTask(id); else if(a==="tom")carryTask(id); else if(a==="del")delTask(id);
+    });
+    $("#done-list").addEventListener("click",(e)=>{const b=e.target.closest('[data-act="undo"]'); if(b)undoTask(b.closest("[data-id]").dataset.id);});
+    $("#tomorrow-list").addEventListener("click",(e)=>{const b=e.target.closest('[data-act="uncarry"]'); if(b)uncarry(b.closest("[data-tid]").dataset.tid);});
+
+    $("#add-btn").addEventListener("click",()=>{const i=$("#new-task"); addTask(i.value); i.value=""; i.focus();});
+    $("#new-task").addEventListener("keydown",(e)=>{if(e.key==="Enter"){addTask(e.target.value); e.target.value="";}});
+    $("#close-day").addEventListener("click",()=>{
+      if(!state.tasks.length&&!state.tomorrow.length){toast("No hay nada que cerrar"); return;}
+      if(confirm("¿Cerrar el día? Se guardará en el historial y las tareas de “mañana” pasarán a hoy.")){ archive(); celebrated=false; save(); render(); toast("Día cerrado"); }
+    });
+
+    $("#export-btn").addEventListener("click",()=>{
+      try{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}); const url=URL.createObjectURL(blob),a=document.createElement("a");
+        a.href=url; a.download="respaldo-tareas-"+todayKey()+".json"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000); toast("Respaldo exportado");
+      }catch(e){toast("No se pudo exportar");}
+    });
+    $("#import-btn").addEventListener("click",()=>$("#import-file").click());
+    $("#import-file").addEventListener("change",(e)=>{
+      const file=e.target.files[0]; if(!file)return; const r=new FileReader();
+      r.onload=()=>{try{const data=JSON.parse(r.result); if(!data||typeof data!=="object")throw 0;
+        state={dayKey:data.dayKey||todayKey(),tasks:Array.isArray(data.tasks)?data.tasks:[],tomorrow:Array.isArray(data.tomorrow)?data.tomorrow:[],history:Array.isArray(data.history)?data.history:[]};
+        if(state.dayKey!==todayKey()){archive();} celebrated=false; save(); render(); toast("Respaldo importado");
+      }catch(err){toast("Archivo no válido");}};
+      r.readAsText(file); e.target.value="";
+    });
+
+    const tabs={hoy:{tab:$("#tab-hoy"),panel:$("#panel-hoy")},hist:{tab:$("#tab-hist"),panel:$("#panel-hist")}};
+    function selectTab(name){Object.entries(tabs).forEach(([k,o])=>{const on=k===name; o.tab.setAttribute("aria-selected",on?"true":"false"); o.panel.hidden=!on;});}
+    tabs.hoy.tab.addEventListener("click",()=>selectTab("hoy"));
+    tabs.hist.tab.addEventListener("click",()=>selectTab("hist"));
+
+    const TH=92, hoyBody=$("#hoy-body"); let sw=null,rd=null;
+    hoyBody.addEventListener("pointerdown",(e)=>{
+      const card=e.target.closest(".floor"); if(!card)return;
+      const grip=e.target.closest("[data-grip]");
+      if(grip){ startReorder(e,card,grip); return; }
+      if(e.target.closest(".floor-actions"))return;
+      startSwipe(e,card);
+    });
+    function startSwipe(e,card){ sw={card,id:card.dataset.id,x0:e.clientX,y0:e.clientY,active:false};
+      window.addEventListener("pointermove",swMove,{passive:false}); window.addEventListener("pointerup",swUp); window.addEventListener("pointercancel",swUp); }
+    function swMove(e){
+      if(!sw)return; const dx=e.clientX-sw.x0,dy=e.clientY-sw.y0;
+      if(!sw.active){ if(Math.abs(dx)>6&&Math.abs(dx)>Math.abs(dy)){sw.active=true; sw.card.style.transition="none";}
+        else if(Math.abs(dy)>8){endSwipe(); sw=null; return;} else return; }
+      e.preventDefault();
+      sw.card.style.transform="translateX("+dx+"px)"; sw.card.style.opacity=String(Math.max(.55,1-Math.abs(dx)/520));
+      sw.card.classList.toggle("arm-done",dx<=-TH); sw.card.classList.toggle("arm-tom",dx>=TH);
+    }
+    function swUp(e){
+      if(!sw)return; const dx=e.clientX-sw.x0,card=sw.card,id=sw.id,active=sw.active; endSwipe(); sw=null;
+      if(!active)return; card.style.transition="transform .16s ease, opacity .16s ease";
+      if(dx<=-TH){card.style.transform="translateX(-120%)"; card.style.opacity="0"; setTimeout(()=>completeTask(id),reduce?0:150);}
+      else if(dx>=TH){card.style.transform="translateX(120%)"; card.style.opacity="0"; setTimeout(()=>carryTask(id),reduce?0:150);}
+      else{card.style.transform="translateX(0)"; card.style.opacity="1"; card.classList.remove("arm-done","arm-tom");}
+    }
+    function endSwipe(){window.removeEventListener("pointermove",swMove); window.removeEventListener("pointerup",swUp); window.removeEventListener("pointercancel",swUp);}
+
+    function startReorder(e,card,grip){
+      const centers=$$(".floor",hoyBody).map(c=>{const r=c.getBoundingClientRect(); return {id:c.dataset.id,mid:r.top+r.height/2};});
+      rd={card,id:card.dataset.id,y0:e.clientY,active:false,centers};
+      try{grip.setPointerCapture(e.pointerId);}catch(_){}
+      grip.addEventListener("pointermove",rdMove,{passive:false}); grip.addEventListener("pointerup",rdUp); grip.addEventListener("pointercancel",rdUp);
+    }
+    function rdMove(e){ if(!rd)return; const dy=e.clientY-rd.y0;
+      if(!rd.active){if(Math.abs(dy)<6)return; rd.active=true; rd.card.style.transition="none"; rd.card.classList.add("lift");}
+      e.preventDefault(); rd.card.style.transform="translateY("+dy+"px)"; }
+    function rdUp(e){
+      if(!rd)return; const grip=e.currentTarget;
+      grip.removeEventListener("pointermove",rdMove); grip.removeEventListener("pointerup",rdUp); grip.removeEventListener("pointercancel",rdUp);
+      const id=rd.id,active=rd.active,centers=rd.centers,y=e.clientY,card=rd.card; rd=null;
+      card.style.transition=""; card.style.transform=""; card.classList.remove("lift");
+      if(!active)return; let target=0; centers.forEach(c=>{if(c.id!==id&&c.mid<y)target++;}); reorderPending(id,target);
+    }
+
+    try{
+      const icon=(px)=>"data:image/svg+xml,"+encodeURIComponent(
+        "<svg xmlns='http://www.w3.org/2000/svg' width='"+px+"' height='"+px+"'>"+
+        "<rect width='"+px+"' height='"+px+"' rx='"+px*.19+"' fill='#141a30'/>"+
+        "<circle cx='"+px*.77+"' cy='"+px*.23+"' r='"+px*.07+"' fill='#ffe9a6'/>"+
+        "<rect x='"+px*.38+"' y='"+px*.29+"' width='"+px*.24+"' height='"+px*.59+"' fill='#2c3240'/>"+
+        "<circle cx='"+px*.5+"' cy='"+px*.25+"' r='"+px*.05+"' fill='#8a5a3c'/>"+
+        "</svg>");
+      const manifest={name:"Rascacielos — Tareas diarias",short_name:"Rascacielos",start_url:".",display:"standalone",orientation:"portrait",background_color:"#070b1f",theme_color:"#070b1f",
+        icons:[{src:icon(192),sizes:"192x192",type:"image/svg+xml",purpose:"any"},{src:icon(512),sizes:"512x512",type:"image/svg+xml",purpose:"any"}]};
+      const mBlob=new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"});
+      const link=document.createElement("link"); link.rel="manifest"; link.href=URL.createObjectURL(mBlob); document.head.appendChild(link);
+    }catch(e){}
+
+    render(); selectTab("hoy");
+
+  }catch(err){
+    const f=document.getElementById("fatal");
+    if(f){f.style.display="block"; f.textContent="Ocurrió un error al iniciar:\n\n"+(err&&err.stack?err.stack:String(err));}
+  }
+})();
+</script>
+</body>
+</html>
