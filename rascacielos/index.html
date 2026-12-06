@@ -95,6 +95,11 @@
     background-repeat:repeat; background-size:340px 200px}
   .scene::after{content:""; position:absolute; top:16px; right:20px; width:40px; height:40px; border-radius:50%;
     background:radial-gradient(circle at 35% 35%,#fff,#ffe9a6 60%,#f4cf6b); box-shadow:0 0 30px rgba(255,220,130,.45); pointer-events:none}
+  .scene.period-manana{background:linear-gradient(180deg,#0f2747 0%,#2f4a86 52%,#e3a05c 100%)}
+  .scene.period-tarde{background:linear-gradient(180deg,#1f5fb0 0%,#4f8fd0 55%,#cfe6f5 100%)}
+  .scene:not(.period-noche)::before{opacity:0}
+  .scene.period-manana::after,.scene.period-tarde::after{background:radial-gradient(circle at 40% 40%,#fff,#ffd36b 55%,#ff9e2c); box-shadow:0 0 34px rgba(255,180,70,.6)}
+  .empty p,.celebrate p,.celebrate h2{text-shadow:0 2px 4px rgba(0,0,0,.55)}
 
   .tower{position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; padding-bottom:0}
 
@@ -236,7 +241,7 @@
           <g fill="#ffcf4d"><rect x="214" y="186" width="18" height="24"></rect><rect x="248" y="186" width="18" height="24"></rect><rect x="282" y="186" width="18" height="24"></rect><rect x="214" y="232" width="18" height="24"></rect><rect x="282" y="232" width="18" height="24"></rect><rect x="214" y="278" width="18" height="24"></rect><rect x="248" y="278" width="18" height="24"></rect></g>
           <circle cx="256" cy="128" r="26" fill="#8a5a3c"></circle>
         </svg>
-        <p class="eyebrow">Asalto a la torre</p>
+        <p class="eyebrow" id="eyebrow">Asalto a la torre</p>
       </div>
       <h1>RASCACIELOS <span class="k">DE HOY</span></h1>
       <nav class="tabs" role="tablist" aria-label="Secciones">
@@ -299,6 +304,14 @@
     const $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
     const esc=(s)=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
     const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const dayPeriod=()=>{const h=new Date().getHours(); return (h>=5&&h<12)?'manana':(h>=12&&h<19)?'tarde':'noche';};
+    const greetings={manana:'Buenos días',tarde:'Buenas tardes',noche:'Buenas noches'};
+    function motivate(period,pend,total){
+      if(total===0) return period==='manana'?'Nuevo día, nueva torre. ¡A construir! 🌅':period==='tarde'?'Aún hay tarde por delante. Suma tu primer piso ☀️':'La noche es joven. Agrega un piso 🌙';
+      if(period==='noche') return pend<=2?'¡Apúrate! Ya casi termina el día ⏳':'Se hace de noche… derriba esos pisos 🌙';
+      if(period==='tarde') return pend<=2?'¡Ya casi! Cierra el día con todo ☀️':'Media jornada lista, no aflojes 💪';
+      return pend<=2?'¡Vas volando! Falta poquito 🚀':'Arranca fuerte la mañana 🌅';
+    }
     const todayKey=()=>{const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
     const fmtDate=(k)=>{try{const[y,m,d]=k.split("-").map(Number); return new Date(y,m-1,d).toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});}catch(e){return k;}};
 
@@ -346,19 +359,19 @@
 
     function render(){
       const pend=state.tasks.filter(t=>!t.done), done=state.tasks.filter(t=>t.done), total=state.tasks.length;
+      const period=dayPeriod();
+      $("#eyebrow").textContent=greetings[period];
       $("#c-pending").textContent=pend.length;
       $("#c-total").textContent=total;
       $("#c-bar").style.transform="scaleX("+(total?(done.length/total):0)+")";
-      $("#c-note").textContent= total===0?"Levanta tu torre: agrega un piso."
-        : pend.length===0?"¡Torre conquistada! 🦖"
-        : (pend.length===1?"1 piso y King Kong cae.":pend.length+" pisos sostienen a King Kong.");
+      $("#c-note").textContent=(pend.length===0&&total>0)?"¡Torre conquistada! 🦖":motivate(period,pend.length,total);
 
       const body=$("#hoy-body");
       if(total===0){
-        body.className="scene";
+        body.className="scene period-"+period;
         body.innerHTML='<div class="empty"><p>No hay torre todavía. Escribe arriba el primer piso 🏗️</p></div>';
       }else if(pend.length===0){
-        body.className="scene";
+        body.className="scene period-"+period;
         const animate=!reduce;
         body.innerHTML='<div class="finale">'+
             '<div class="silhouette"></div>'+
@@ -372,10 +385,10 @@
           '<p>Derribaste los '+total+' pisos del día y King Kong cayó de la torre. Descansa o levanta otro piso.</p></div>';
         if(!celebrated){ celebrated=true; toast("🦖 ¡Día conquistado!"); }
       }else{
-        celebrated=false; body.className="scene";
+        celebrated=false; body.className="scene period-"+period;
         const n=pend.length;
         const danger=n<=2;
-        let html='<p class="label" style="position:relative;z-index:2;color:#c7cdf0">La torre · desliza ← completar · → mañana · asa ⠿ reordena</p><div class="tower" id="tower">';
+        let html='<div class="tower" id="tower">';
         html+='<div class="roof'+(danger?' danger':'')+'" aria-hidden="true">'+(danger?'<div class="planes"><span class="plane">✈️</span><span class="plane p2">✈️</span></div>':'')+'<div class="kong">🦍</div><div class="antenna"></div><div class="slab"></div></div>';
         pend.forEach((t,i)=>{
           const frac=n>1?(1-i/(n-1)):1;              // 1 = cima (máxima prioridad, bajo King Kong)
